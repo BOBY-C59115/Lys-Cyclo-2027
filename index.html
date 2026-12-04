@@ -62,11 +62,12 @@ ul.f{margin:4px 0 4px 20px;font-size:15px;line-height:1.45}.qr{width:38mm;height
 <div id="phs"></div>
 <div class="tg" style="margin-top:8px"><label><input type="checkbox" id="sc" checked> Couverture</label><label><input type="checkbox" id="sg" checked> Année d'un coup d'œil</label><label><input type="checkbox" id="sm"> Mot du président</label><label><input type="checkbox" id="sa" checked> Page application</label></div>
 <h3>Rendez-vous à imprimer (décoche pour retirer)</h3><div id="evs"></div>
-<div style="margin-top:12px"><button onclick="window.print()">Imprimer / PDF (A4 paysage)</button></div>
+<div style="margin-top:12px" class="row"><div><button id="xp">Exporter en PowerPoint (modifiable)</button></div><div><button class="s" style="padding:8px 12px;font-size:14px" onclick="window.print()">Imprimer / PDF (A4 paysage)</button></div></div>
 <div class="st">Les textes de la feuille sont modifiables d'un clic. Toute modification des réglages ci-dessus régénère la feuille.</div>
 </div>
 <div id="sheet" contenteditable="true"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.js"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import {getDatabase,ref,onValue} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
@@ -126,6 +127,72 @@ function draw(){N=0;let h='';
    '<div class="steps"><div class="stp"><b>1</b><br>Scanne le QR code avec l\'appareil photo de ton téléphone.</div><div class="stp"><b>2</b><br>Dans le menu du navigateur, choisis « Ajouter à l\'écran d\'accueil ».</div><div class="stp"><b>3</b><br>Ouvre l\'icône LYS-CYCLO et retrouve ton nom dans la liste.</div></div>'+
    '<div style="display:flex;gap:14px;align-items:center">'+qr()+'<div style="font-size:15px">Un souci ? Un membre du bureau t\'aide à l\'installer lors d\'une sortie, on le fait ensemble.</div></div>');
   $('sheet').innerHTML=h}
+function buildPptx(PptxGenJS,S){
+const p=new PptxGenJS();p.defineLayout({name:'A4L',width:11.69,height:8.27});p.layout='A4L';p.title='Lys-Cyclo 2027';
+const F='Calibri',NAVY='0B1D3A',cap=s=>s.charAt(0).toUpperCase()+s.slice(1),hc=c=>c.replace('#',''),G=S.G;
+let N=0;
+const logo=(s,big)=>{if(!S.LOGO)return;const x=big?.35:.2,y=big?.35:.2,w=big?3.6:2.8,h=big?2.0:1.5;
+  s.addText('',{x,y,w,h,shape:p.ShapeType.roundRect,rectRadius:.1,fill:{color:'FFFFFF',transparency:12}});
+  s.addImage({data:S.LOGO,x:x+.1,y:y+.1,w:w-.2,h:h-.2,sizing:{type:'contain',w:w-.2,h:h-.2}})};
+function page(key,color,title,sub,tcolor){N++;const s=p.addSlide(),im=S.P[key]||S.P.def;
+  if(im)s.addImage({data:im,x:0,y:0,w:3.25,h:7.87,sizing:{type:'cover',w:3.25,h:7.87}});else s.addText('',{x:0,y:0,w:3.25,h:7.87,fill:{color:hc(color)}});
+  logo(s,false);
+  s.addText(title,{x:3.55,y:.3,w:7.7,h:.75,fontFace:F,fontSize:30,bold:true,color:tcolor||hc(color),valign:'middle',margin:0});
+  if(sub)s.addText(sub,{x:3.55,y:1.02,w:7.7,h:.55,fontFace:F,fontSize:13,color:'445566',valign:'top',margin:0});
+  s.addText(S.devise,{x:0,y:7.87,w:11.69,h:.4,fill:{color:hc(color)==='F7BA00'?NAVY:hc(color)},fontFace:'Georgia',italic:true,bold:true,fontSize:15,color:'FFD75E',align:'center',valign:'middle',margin:0});
+  s.addText('Lys-Cyclo · 2027',{x:3.55,y:7.87,w:3,h:.4,fontFace:F,fontSize:12,bold:true,color:'FFFFFF',valign:'middle',margin:0});
+  s.addText(String(N),{x:10.6,y:7.87,w:.8,h:.4,fontFace:F,fontSize:12,bold:true,color:'FFFFFF',align:'right',valign:'middle',margin:0});
+  return s}
+function card(s,e,k,x,y,w,h){const col=hc(G[k].c),inv=k!=='fest';
+  s.addText('',{x,y,w:.09,h,fill:{color:col}});
+  const det=[e.lieu&&'Lieu : '+e.lieu,S.disc(e),e.organisateur&&'Organisé par '+e.organisateur].filter(Boolean).join(' · ');
+  const r=[{text:cap(S.fd(e.date))+(e.heure?' · '+e.heure:''),options:{bold:true,color:col,fontSize:12,breakLine:true}},
+   {text:e.nom||'',options:{bold:true,color:'14213D',fontSize:15,breakLine:true}}];
+  if(det)r.push({text:det,options:{color:'334155',fontSize:11,breakLine:inv}});
+  if(inv)r.push({text:'Inscris-toi dès maintenant sur l\'appli',options:{bold:true,color:'7A5A00',fontSize:10.5}});
+  s.addText(r,{x:x+.09,y,w:w-.9,h,fontFace:F,fill:{color:'F4F7FD'},valign:'top',margin:6});
+  s.addText('',{x:x+w-.62,y:y+.1,w:.24,h:.24,line:{color:col,width:1.75}});
+  s.addText('J\'y étais',{x:x+w-.8,y:y+.38,w:.6,h:.25,fontFace:F,fontSize:9,color:'667788',align:'center',margin:0})}
+function section(k){const l=S.L[k],n=8,pages=Math.max(1,Math.ceil(l.length/n));
+  for(let i=0;i<pages;i++){const c=l.slice(i*n,i*n+n),s=page(k,G[k].c,G[k].t+(i?' (suite)':''),G[k].i);
+    if(!c.length)s.addText('Les dates arrivent bientôt dans l\'appli.',{x:3.55,y:1.8,w:7.5,h:.5,fontFace:F,fontSize:16,color:'445566'});
+    c.forEach((e,j)=>card(s,e,k,3.55+(j%2)*4.0,1.7+Math.floor(j/2)*1.5,3.85,1.4))}}
+if(S.opt.sc){const s=p.addSlide();N++;const im=S.P.cov||S.P.def;
+  if(im){s.addImage({data:im,x:0,y:0,w:11.69,h:8.27,sizing:{type:'cover',w:11.69,h:8.27}});s.addText('',{x:0,y:0,w:11.69,h:8.27,fill:{color:NAVY,transparency:30}})}else s.background={color:NAVY};
+  logo(s,true);
+  const m=S.title.match(/^(.*?)\s*(lys-cyclo)(.*)$/i),t=m?m[1]+'\n'+m[2].toUpperCase()+m[3]:S.title;
+  s.addText(t,{x:1.3,y:2.0,w:9.1,h:3.0,fontFace:F,fontSize:60,bold:true,color:'FFD75E',align:'center',valign:'middle'});
+  s.addText(S.devise,{x:3.2,y:5.2,w:5.3,h:.8,shape:p.ShapeType.roundRect,rectRadius:.4,fill:{color:'FFFFFF'},fontFace:'Georgia',italic:true,bold:true,fontSize:26,color:NAVY,align:'center',valign:'middle'});
+  s.addText('Calendrier prévisionnel · édition du '+S.ed,{x:2.5,y:6.4,w:6.7,h:.4,fontFace:F,fontSize:14,color:'FFFFFF',align:'center'});
+  s.addText('Une surprise t\'attend en dernière page',{x:9.0,y:.4,w:2.2,h:2.2,shape:p.ShapeType.ellipse,fill:{color:'F7BA00'},fontFace:F,fontSize:15,bold:true,color:NAVY,align:'center',valign:'middle',rotate:12})}
+if(S.opt.sm){const s=page('mot','#0B1D3A','Le mot du président','');s.addText('Chers amis cyclos,\n\n…',{x:3.55,y:1.7,w:7.6,h:5.6,fontFace:F,fontSize:20,color:'14213D',valign:'top',fill:{color:'F4F7FD'},margin:12})}
+if(S.opt.sg){const s=page('gl','#F7BA00','2027 d\'un coup d\'œil','',NAVY);
+  s.addText([{text:'● ',options:{color:hc(G.ext.c)}},{text:'Chez les autres clubs    ',options:{color:'445566'}},{text:'● ',options:{color:hc(G.club.c)}},{text:'Nos sorties spéciales    ',options:{color:'445566'}},{text:'● ',options:{color:hc(G.fest.c)}},{text:'Fêtes et vie du club',options:{color:'445566'}}],{x:3.55,y:1.0,w:7.7,h:.4,fontFace:F,fontSize:13,margin:0});
+  for(let i=0;i<12;i++){const l=['ext','club','fest'].flatMap(k=>S.L[k].map(e=>({e,k}))).filter(x=>+x.e.date.slice(5,7)===i+1).sort((a,b)=>a.e.date.localeCompare(b.e.date));
+   const r=[{text:S.MOIS[i].toUpperCase(),options:{bold:true,color:NAVY,fontSize:12,breakLine:true}}];
+   l.forEach((x,j)=>{r.push({text:'● ',options:{color:hc(G[x.k].c),fontSize:10}});r.push({text:(+x.e.date.slice(8))+' '+x.e.nom,options:{color:'14213D',fontSize:10,breakLine:j<l.length-1}})});
+   s.addText(r,{x:3.55+(i%4)*1.98,y:1.55+Math.floor(i/4)*1.95,w:1.9,h:1.85,fontFace:F,fill:{color:'F4F7FD'},line:{color:'D9E1F1',width:1},valign:'top',margin:5,fit:'shrink'})}}
+section('ext');
+{const c=S.CFG||{},h=c.heures||{hiver:'09:00',printemps:'08:30',ete:'08:00'},v=c.vtt||{hiv:50,autre:70},r=c.route||{hiv:65,autre:80},t=x=>String(x).replace(':','h');
+ const s=page('dim','#0A52C2','Nos sorties du dimanche','Départ de '+(c.lieu||'Lys-lez-Lannoy')+', les dimanches et les jours fériés, à la même heure. Viens comme tu es, il y a toujours un groupe pour toi.');
+ [['Hiver','fin octobre → fin mars',h.hiver,'0A52C2',v.hiv,r.hiv],['Printemps','fin mars → 21 juin',h.printemps,'7B4FC9',v.autre,r.autre],['Été','21 juin → fin octobre',h.ete,'1F9D63',v.autre,r.autre]].forEach((a,i)=>{
+  s.addText([{text:a[0],options:{bold:true,fontSize:24,color:a[3],breakLine:true}},{text:a[1],options:{fontSize:12,color:'556677',breakLine:true}},{text:'\n'+t(a[2]),options:{bold:true,fontSize:44,color:NAVY,breakLine:true}},{text:'\nVTT : environ '+a[4]+' km',options:{fontSize:16,color:'14213D',breakLine:true}},{text:'Route : environ '+a[5]+' km',options:{fontSize:16,color:'14213D'}}],
+   {x:3.55+i*2.62,y:2.1,w:2.5,h:4.6,fontFace:F,fill:{color:'F4F7FD'},line:{color:a[3],width:2.5},align:'center',valign:'middle',margin:8})})}
+section('club');section('fest');
+if(S.opt.sa){const s=page('app','#F7BA00','La surprise : l\'appli Agenda-Lys-Cyclo','Tout ce calendrier, toujours à jour, dans ta poche. Elle est pensée pour que tout le monde s\'en serve, même sans être à l\'aise avec le numérique.',NAVY);
+  const b=[['Un seul endroit',' pour savoir où et quand on roule.'],['« Je viens » en deux clics :',' les responsables savent combien nous serons.'],['Bar et bénévolat :',' chacun voit ce qu\'il reste à faire et s\'inscrit facilement.'],['Sorties mieux organisées :',' départ à vélo ou en voiture, repas.']];
+  const r=[];b.forEach((x,i)=>{r.push({text:x[0],options:{bold:true,bullet:true,fontSize:15,color:'14213D'}});r.push({text:x[1],options:{fontSize:15,color:'14213D',breakLine:i<3}})});
+  s.addText(r,{x:3.55,y:1.7,w:7.6,h:2.1,fontFace:F,valign:'top',margin:4});
+  ['Scanne le QR code avec l\'appareil photo de ton téléphone.','Dans le menu du navigateur, choisis « Ajouter à l\'écran d\'accueil ».','Ouvre l\'icône LYS-CYCLO et retrouve ton nom dans la liste.'].forEach((x,i)=>
+   s.addText([{text:'Étape '+(i+1),options:{bold:true,fontSize:15,color:NAVY,breakLine:true}},{text:x,options:{fontSize:13,color:'14213D'}}],{x:3.55+i*2.62,y:4.0,w:2.5,h:1.5,fontFace:F,fill:{color:'FFF3C4'},valign:'top',margin:8}));
+  if(S.qr)s.addImage({data:S.qr,x:3.55,y:5.7,w:1.9,h:1.9});
+  s.addText(S.qr?'Un souci ? Un membre du bureau t\'aide à l\'installer lors d\'une sortie, on le fait ensemble.':'Renseigne l\'adresse de l\'appli pour afficher le QR code.',{x:5.7,y:6.1,w:5.4,h:1.0,fontFace:F,fontSize:14,color:'14213D',valign:'middle'})}
+return p}
+
+$('xp').onclick=()=>{if(typeof PptxGenJS==='undefined'){alert('Le module PowerPoint n\'a pas pu se charger (connexion ?).');return}
+ const u=$('url').value.trim();let q='';try{if(u&&typeof qrcode!=='undefined'){const o=qrcode(0,'M');o.addData(u);o.make();q=o.createDataURL(8,0)}}catch(e){}
+ const S={G,P,LOGO,L:{ext:sel('ext'),club:sel('club'),fest:sel('fest')},CFG,devise:$('dv').value,title:$('ti').value,ed:$('ed').value,qr:q,opt:{sc:$('sc').checked,sg:$('sg').checked,sm:$('sm').checked,sa:$('sa').checked},MOIS,fd,disc};
+ buildPptx(PptxGenJS,S).writeFile({fileName:'Lys-Cyclo-2027.pptx'})};
 onValue(ref(db,'evenements'),s=>{raw=Object.entries(s.val()||{}).map(([id,e])=>({id,...e}));rebuild()},e=>{$('stat').textContent='Agenda inaccessible : '+e.message});
 onValue(ref(db,'config/clubSorties'),s=>{CFG=s.exists()?s.val():null;raw?rebuild():draw()},()=>{});
 draw();
