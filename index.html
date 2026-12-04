@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lys Com – Calendrier 2027</title>
+<style>
+:root{--n:#0b1d3a;--b:#0a52c2;--g:#F7BA00;--ext:#7b4fc9;--club:#0a52c2;--fest:#1f9d63;--soft:#eef3fb}
+*{box-sizing:border-box;margin:0}
+body{font:16px system-ui,Segoe UI,Roboto,sans-serif;color:#14213d;background:#dfe5ef}
+.panel{max-width:760px;margin:14px auto;background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px #0002}
+.panel h1{font-size:22px;color:var(--n)}.panel h3{margin:14px 0 6px;font-size:15px}
+.panel label{display:block;font-size:12px;font-weight:700;color:#556;margin:8px 0 3px}
+.panel input[type=text],.panel input[type=url]{width:100%;padding:8px;border:1px solid #b9c5dc;border-radius:8px;font:inherit}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1;min-width:200px}
+button{background:var(--n);color:#fff;border:0;border-radius:9px;padding:9px 13px;font-weight:700;cursor:pointer}
+button.s{background:#e6ecf7;color:var(--n)}
+.ev{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid #e3e9f4;font-size:14px}.ev small{color:#667}
+.tg label{display:inline-flex;gap:5px;margin-right:14px;font-size:14px;color:#14213d;font-weight:400}
+.st{font-size:13px;color:#556;margin:6px 0}
+/* feuille imprimable */
+.page{width:210mm;min-height:297mm;margin:12px auto;background:#fff;padding:14mm;page-break-after:always;position:relative;box-shadow:0 2px 10px #0002}
+.page h2{font-size:26px;color:var(--n);margin-bottom:4px}
+.bandeau{height:8px;border-radius:4px;margin-bottom:10px}
+.intro{font-size:15px;margin:6px 0 12px;color:#334}
+.card{border:2px solid #d5deef;border-left:8px solid var(--c,#0a52c2);border-radius:10px;padding:8px 12px;margin-bottom:9px;break-inside:avoid}
+.card .d{font-weight:800;font-size:15px;color:var(--c)}.card .t{font-size:18px;font-weight:700}
+.card .m{font-size:14px;color:#334}
+.inv{margin-top:5px;background:#fff6d6;border-radius:8px;padding:4px 9px;font-size:13.5px;font-weight:600}
+.cover{background:linear-gradient(160deg,var(--n),#13408a);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px}
+.cover h1{font-size:60px;line-height:1.05;color:var(--g)}.cover p{font-size:22px}
+.cover img.logo{max-height:70mm;max-width:90mm}.cover img.photo{max-width:150mm;max-height:80mm;border-radius:14px;border:4px solid #fff}
+.cover small{opacity:.85;font-size:14px}
+.mois{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mo{border:2px solid #d5deef;border-radius:10px;padding:6px 8px;min-height:62mm;break-inside:avoid}
+.mo b{display:block;color:var(--n);text-transform:uppercase;font-size:14px;margin-bottom:3px}
+.mo div{font-size:12.5px;line-height:1.35;margin-bottom:2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+table.h{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}
+table.h td,table.h th{border:2px solid #d5deef;padding:7px 9px;text-align:center}table.h th{background:var(--soft)}
+.step{display:flex;gap:12px;align-items:center;margin:8px 0;font-size:17px}
+.step b{flex:none;width:38px;height:38px;border-radius:50%;background:var(--g);color:var(--n);display:flex;align-items:center;justify-content:center;font-size:20px}
+.qr{width:46mm;height:46mm}
+ul.f{margin:6px 0 6px 20px;font-size:16px;line-height:1.55}
+@media print{body{background:#fff}.panel{display:none}.page{margin:0;box-shadow:none;width:auto}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:0}}
+</style></head><body>
+<div class="panel">
+<h1>🚴 Lys Com – Calendrier 2027</h1>
+<div class="st" id="stat">Connexion à l'agenda…</div>
+<div class="row"><div><label>Titre</label><input type="text" id="ti" value="2027, on roule ensemble !"></div>
+<div><label>Sous-titre</label><input type="text" id="su" value="Sorties, fêtes et rendez-vous du Lys-Cyclo"></div></div>
+<div class="row"><div><label>Adresse de l'application (pour le QR code)</label><input type="url" id="url" placeholder="https://…"></div>
+<div><label>Édition du</label><input type="text" id="ed"></div></div>
+<div class="row"><div><label>Logo du club (image)</label><input type="file" id="lg" accept="image/*"></div>
+<div><label>Photo de couverture (facultatif)</label><input type="file" id="ph" accept="image/*"></div></div>
+<div class="tg" style="margin-top:8px"><label><input type="checkbox" id="sc" checked> Couverture</label><label><input type="checkbox" id="sg" checked> Année d'un coup d'œil</label><label><input type="checkbox" id="sa" checked> Page application</label></div>
+<h3>Rendez-vous à imprimer (décoche pour retirer)</h3><div id="evs"></div>
+<div style="margin-top:12px" class="row"><button onclick="window.print()">🖨️ Imprimer / PDF</button></div>
+<div class="st">Les textes de la feuille ci-dessous sont modifiables directement (clic dans le texte) ; toute modification des réglages ci-dessus régénère la feuille.</div>
+</div>
+<div id="sheet" contenteditable="true"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {getDatabase,ref,onValue} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+const FB={apiKey:"AIzaSyAesDUe-NVkmWNqnFUouJNAzP1q4Y6WU5s",authDomain:"agenda-lys-cylo.firebaseapp.com",databaseURL:"https://agenda-lys-cylo-default-rtdb.europe-west1.firebasedatabase.app",projectId:"agenda-lys-cylo",storageBucket:"agenda-lys-cylo.firebasestorage.app",messagingSenderId:"660373080006",appId:"1:660373080006:web:acb61ee1523acaa38ad4c7"};
+const db=getDatabase(initializeApp(FB)),$=i=>document.getElementById(i);
+const hx=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const G={ext:{t:'Les rendez-vous extérieurs',c:'#7b4fc9',i:'Des rendez-vous organisés par d\'autres clubs : une occasion de rouler ailleurs, ensemble.'},
+ club:{t:'Les rendez-vous de notre club',c:'#0a52c2',i:'Les sorties spéciales organisées par le Lys-Cyclo, en plus de nos sorties du dimanche.'},
+ fest:{t:'Fêtes et vie du club',c:'#1f9d63',i:'Les moments où l\'on se retrouve pour le plaisir, et où chaque coup de main compte.'}};
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+let EV=[],CFG=null,OFF=new Set(),LOGO='',PHOTO='';
+try{OFF=new Set(JSON.parse(localStorage.getItem('lc27off')||'[]'));$('url').value=localStorage.getItem('lc27url')||''}catch(e){}
+$('ed').value=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+const kind=e=>{if(e.type==='festif')return'fest';if(e.type==='sportif')return/lys/i.test(e.organisateur||'')||!e.organisateur?'club':'ext';return null};
+const D=d=>new Date(d+'T12:00');
+const fd=d=>D(d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+const disc=e=>(e.formules&&e.formules.length?e.formules.map(f=>f.d+(f.parcours?' '+f.parcours+' km':'')):(e.disciplines||[])).join(' · ');
+function rebuild(){
+  EV=EV.filter(e=>kind(e)&&String(e.date||'').startsWith('2027')).sort((a,b)=>(a.date+(a.heure||'')).localeCompare(b.date+(b.heure||'')));
+  $('stat').textContent='Agenda connecté – '+EV.length+' rendez-vous 2027 trouvés'+(EV.length?'':' (aucun pour l\'instant : saisis-les dans l\'appli)');
+  list();draw();
+}
+function list(){
+  $('evs').innerHTML=Object.keys(G).map(k=>{const l=EV.filter(e=>kind(e)===k);
+   return '<h3 style="color:'+G[k].c+'">'+G[k].t+' ('+l.length+') <button class="s" data-all="'+k+'">tout cocher / décocher</button></h3>'+
+   l.map(e=>'<div class="ev"><input type="checkbox" data-id="'+hx(e.id)+'" '+(OFF.has(e.id)?'':'checked')+'><div><b>'+fd(e.date)+'</b> – '+hx(e.nom)+'<br><small>'+hx(e.lieu||'')+(e.organisateur?' · '+hx(e.organisateur):'')+'</small></div></div>').join('')}).join('');
+}
+const sel=k=>EV.filter(e=>kind(e)===k&&!OFF.has(e.id));
+function save(){try{localStorage.setItem('lc27off',JSON.stringify([...OFF]));localStorage.setItem('lc27url',$('url').value)}catch(e){}}
+$('evs').onclick=e=>{const t=e.target;
+  if(t.dataset.id){t.checked?OFF.delete(t.dataset.id):OFF.add(t.dataset.id)}
+  else if(t.dataset.all){const l=EV.filter(x=>kind(x)===t.dataset.all),allOn=l.every(x=>!OFF.has(x.id));l.forEach(x=>allOn?OFF.add(x.id):OFF.delete(x.id));list()}
+  else return;save();draw()};
+['ti','su','url','ed','sc','sg','sa'].forEach(i=>$(i).oninput=()=>{save();draw()});
+const rd=(id,set)=>$(id).onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{set(r.result);draw()};r.readAsDataURL(f)};
+rd('lg',v=>LOGO=v);rd('ph',v=>PHOTO=v);
+function card(e,k){
+  const inv=(k==='ext'||k==='club')?'<div class="inv">👉 Tu veux venir ? Inscris-toi dès maintenant dans l\'appli Agenda-Lys-Cyclo !</div>':'';
+  return '<div class="card" style="--c:'+G[k].c+'"><div class="d">'+fd(e.date)+(e.heure?' · '+hx(e.heure):'')+'</div><div class="t">'+hx(e.nom)+'</div><div class="m">'+
+   [e.lieu&&'📍 '+hx(e.lieu),disc(e)&&'🚴 '+hx(disc(e)),e.organisateur&&'Organisé par '+hx(e.organisateur)].filter(Boolean).join('<br>')+'</div>'+inv+'</div>'}
+function rappel(){
+  const c=CFG||{},h=c.heures||{hiver:'09:00',printemps:'08:30',ete:'08:00'},v=c.vtt||{hiv:50,autre:70},r=c.route||{hiv:65,autre:80},l=hx(c.lieu||'Lys-lez-Lannoy');
+  const t=s=>String(s).replace(':','h');
+  return '<h3 style="margin-top:14px;color:var(--n);font-size:20px">Nos sorties du dimanche et des jours fériés</h3><div class="m">Rendez-vous à '+l+'. Même horaire les jours fériés.</div>'+
+  '<table class="h"><tr><th></th><th>Hiver<br><small>fin octobre → fin mars</small></th><th>Printemps<br><small>fin mars → 21 juin</small></th><th>Été<br><small>21 juin → fin octobre</small></th></tr>'+
+  '<tr><th>Départ</th><td><b>'+t(h.hiver)+'</b></td><td><b>'+t(h.printemps)+'</b></td><td><b>'+t(h.ete)+'</b></td></tr>'+
+  '<tr><th>🟢 VTT</th><td>~'+v.hiv+' km</td><td>~'+v.autre+' km</td><td>~'+v.autre+' km</td></tr>'+
+  '<tr><th>🔵 Route</th><td>~'+r.hiv+' km</td><td>~'+r.autre+' km</td><td>~'+r.autre+' km</td></tr></table>'}
+function qr(){const u=$('url').value.trim();if(!u||typeof qrcode==='undefined')return'<div class="m">(Renseigne l\'adresse de l\'appli pour afficher le QR code)</div>';
+  const q=qrcode(0,'M');q.addData(u);q.make();return '<div class="qr">'+q.createSvgTag({cellSize:4,margin:0,scalable:true})+'</div>'}
+function section(k){const l=sel(k);
+  return '<div class="page"><div class="bandeau" style="background:'+G[k].c+'"></div><h2 style="color:'+G[k].c+'">'+G[k].t+'</h2><div class="intro">'+G[k].i+'</div>'+
+   (l.length?l.map(e=>card(e,k)).join(''):'<div class="m">Rien de prévu pour l\'instant : les prochaines dates arrivent dans l\'appli.</div>')+(k==='club'?rappel():'')+'</div>'}
+function draw(){
+  let h='';
+  if($('sc').checked)h+='<div class="page cover">'+(LOGO?'<img class="logo" src="'+LOGO+'">':'')+'<h1>'+hx($('ti').value)+'</h1><p>'+hx($('su').value)+'</p>'+(PHOTO?'<img class="photo" src="'+PHOTO+'">':'')+'<small>Calendrier prévisionnel · édition du '+hx($('ed').value)+'</small></div>';
+  if($('sg').checked){h+='<div class="page"><div class="bandeau" style="background:var(--g)"></div><h2>2027 d\'un coup d\'œil</h2><div class="intro"><span class="dot" style="background:#7b4fc9"></span>Extérieur &nbsp; <span class="dot" style="background:#0a52c2"></span>Notre club &nbsp; <span class="dot" style="background:#1f9d63"></span>Fête / vie du club</div><div class="mois">';
+   for(let m=0;m<12;m++){const l=Object.keys(G).flatMap(k=>sel(k).map(e=>({e,k}))).filter(x=>+x.e.date.slice(5,7)===m+1).sort((a,b)=>a.e.date.localeCompare(b.e.date));
+    h+='<div class="mo"><b>'+MOIS[m]+'</b>'+l.map(x=>'<div><span class="dot" style="background:'+G[x.k].c+'"></span><b style="display:inline;text-transform:none;font-size:12.5px">'+(+x.e.date.slice(8))+'</b> '+hx(x.e.nom)+'</div>').join('')+'</div>'}
+   h+='</div></div>'}
+  h+=section('ext')+section('club')+section('fest');
+  if($('sa').checked)h+='<div class="page"><div class="bandeau" style="background:var(--g)"></div><h2>Agenda-Lys-Cyclo : l\'appli du club, bientôt dans ta poche</h2><div class="intro">Tout ce calendrier, toujours à jour, sur ton téléphone.</div>'+
+   '<h3 style="font-size:19px;color:var(--n)">Pourquoi cette appli ?</h3><ul class="f"><li><b>Un seul endroit</b> pour savoir où et quand on roule.</li><li><b>« Je viens »</b> en deux clics, pour que les responsables sachent combien nous serons.</li><li><b>Le bar et le bénévolat</b> : on voit ce qu\'il reste à faire et on s\'inscrit facilement.</li><li><b>Mieux organisées</b>, nos sorties : départ à vélo ou en voiture, repas.</li><li><b>Moins de messages</b> éparpillés : l\'information est au même endroit pour tous.</li></ul>'+
+   '<h3 style="font-size:19px;color:var(--n)">Comment l\'installer ? 3 étapes</h3><div class="step"><b>1</b><div>Scanne le QR code ci-dessous avec l\'appareil photo de ton téléphone.</div></div><div class="step"><b>2</b><div>Dans le menu de ton navigateur, choisis « Ajouter à l\'écran d\'accueil ».</div></div><div class="step"><b>3</b><div>Ouvre l\'icône LYS-CYCLO et retrouve ton nom dans la liste.</div></div>'+
+   '<div style="display:flex;gap:16px;align-items:center;margin-top:12px">'+qr()+'<div class="m" style="font-size:16px">Un souci ? Demande un coup de main à un membre du bureau lors d\'une sortie, on te l\'installe ensemble.</div></div></div>';
+  $('sheet').innerHTML=h}
+let raw=null;
+onValue(ref(db,'evenements'),s=>{raw=Object.entries(s.val()||{}).map(([id,e])=>({id,...e}));EV=raw;rebuild()},e=>{$('stat').textContent='Agenda inaccessible : '+e.message});
+onValue(ref(db,'config/clubSorties'),s=>{CFG=s.exists()?s.val():null;if(raw){EV=raw;rebuild()}else draw()},()=>{});
+draw();
+</script></body></html>
