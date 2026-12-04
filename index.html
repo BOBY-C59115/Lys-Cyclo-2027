@@ -66,12 +66,15 @@ ul.f{margin:4px 0 4px 20px;font-size:15px;line-height:1.45}.qr{width:38mm;height
 <div class="st">Les textes de la feuille sont modifiables d'un clic. Toute modification des réglages ci-dessus régénère la feuille.</div>
 </div>
 <div id="sheet" contenteditable="true"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.js"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import {getDatabase,ref,onValue} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 const FB={apiKey:"AIzaSyAesDUe-NVkmWNqnFUouJNAzP1q4Y6WU5s",authDomain:"agenda-lys-cylo.firebaseapp.com",databaseURL:"https://agenda-lys-cylo-default-rtdb.europe-west1.firebasedatabase.app",projectId:"agenda-lys-cylo",storageBucket:"agenda-lys-cylo.firebasestorage.app",messagingSenderId:"660373080006",appId:"1:660373080006:web:acb61ee1523acaa38ad4c7"};
+
+function loadJs(urls,ok){if(ok())return Promise.resolve();return urls.reduce((pr,u)=>pr.catch(()=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=()=>ok()?res():rej();s.onerror=rej;document.head.appendChild(s)})),Promise.reject())}
+const loadQr=()=>loadJs(['qrcode.js','https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js','https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'],()=>typeof qrcode!=='undefined');
+const loadPptx=()=>loadJs(['pptxgen.bundle.js','https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js','https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.js'],()=>typeof PptxGenJS!=='undefined');
+loadQr().then(()=>draw()).catch(()=>{});
 const db=getDatabase(initializeApp(FB)),$=i=>document.getElementById(i);
 const hx=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const G={ext:{t:'Les rendez-vous extérieurs',c:'#7b4fc9',e:'',i:'Chez nos amis des autres clubs : on roule ailleurs, mais toujours ensemble !'},
@@ -189,7 +192,7 @@ if(S.opt.sa){const s=page('app','#F7BA00','La surprise : l\'appli Agenda-Lys-Cyc
   s.addText(S.qr?'Un souci ? Un membre du bureau t\'aide à l\'installer lors d\'une sortie, on le fait ensemble.':'Renseigne l\'adresse de l\'appli pour afficher le QR code.',{x:5.7,y:6.1,w:5.4,h:1.0,fontFace:F,fontSize:14,color:'14213D',valign:'middle'})}
 return p}
 
-$('xp').onclick=()=>{if(typeof PptxGenJS==='undefined'){alert('Le module PowerPoint n\'a pas pu se charger (connexion ?).');return}
+$('xp').onclick=async()=>{try{await loadPptx()}catch(e){alert('Le module PowerPoint n\'est pas chargé. Vérifie que le fichier pptxgen.bundle.js est bien dans le dépôt, à côté de index.html.');return}
  const u=$('url').value.trim();let q='';try{if(u&&typeof qrcode!=='undefined'){const o=qrcode(0,'M');o.addData(u);o.make();q=o.createDataURL(8,0)}}catch(e){}
  const S={G,P,LOGO,L:{ext:sel('ext'),club:sel('club'),fest:sel('fest')},CFG,devise:$('dv').value,title:$('ti').value,ed:$('ed').value,qr:q,opt:{sc:$('sc').checked,sg:$('sg').checked,sm:$('sm').checked,sa:$('sa').checked},MOIS,fd,disc};
  buildPptx(PptxGenJS,S).writeFile({fileName:'Lys-Cyclo-2027.pptx'})};
