@@ -34,9 +34,9 @@ button.s{background:#e6ecf7;color:var(--n);padding:4px 9px;font-size:12px}
 .cov{background-size:cover;background-position:center;color:#fff;align-items:center;justify-content:center;text-align:center;background-image:linear-gradient(135deg,#0b1d3a,#1e5bc6)}
 .cov:before{content:"";position:absolute;inset:0;background:var(--ov,none)}
 .cov>div{position:relative;max-width:230mm}
-.cov h1{font-size:76px;line-height:1;color:#ffd75e;text-shadow:3px 3px 0 #0b1d3a}.cov .su{font-size:26px;margin:8px 0}
+.cov h1{font-size:72px;line-height:1.08;text-wrap:balance;color:#ffd75e;text-shadow:3px 3px 0 #0b1d3a}.cov .su{font-size:26px;margin:8px 0}
 .devise{display:inline-block;background:#fff;color:var(--n);font:italic 700 26px Georgia,serif;padding:6px 26px;border-radius:40px;margin:10px 0;transform:rotate(-2deg)}
-.cov img{max-height:48mm;margin-bottom:6px}.cov small{display:block;opacity:.9;font-size:14px}
+.lg{position:absolute;left:7mm;top:7mm;max-width:66mm;max-height:36mm;z-index:3;background:rgba(255,255,255,.88);border-radius:8px;padding:2mm}.cov .lg{max-width:100mm;max-height:60mm;left:10mm;top:10mm}.cov small{display:block;opacity:.9;font-size:14px}
 .stk{position:absolute;right:16mm;top:14mm;width:48mm;height:48mm;border-radius:50%;background:var(--g);color:var(--n);font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;text-align:center;padding:6mm;transform:rotate(12deg);box-shadow:0 3px 8px #0006;line-height:1.15}
 .mois{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .mo{border:2px solid #d9e1f1;border-radius:12px;padding:4px 7px;height:51mm;overflow:hidden}
@@ -52,10 +52,9 @@ ul.f{margin:4px 0 4px 20px;font-size:15px;line-height:1.45}.qr{width:38mm;height
 @media print{body{background:#fff}.panel{display:none}.page{margin:0;box-shadow:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4 landscape;margin:0}.page:last-child{break-after:auto}}
 </style></head><body>
 <div class="panel">
-<h1>🚴 Lys Com – Calendrier 2027 <small style="font-size:13px;color:#667">(A4 paysage)</small></h1>
+<h1>Lys Com : Calendrier 2027 <small style="font-size:13px;color:#667">(A4 paysage)</small></h1>
 <div class="st" id="stat">Connexion à l'agenda…</div>
-<div class="row"><div><label>Titre</label><input type="text" id="ti" value="2027, on roule ensemble !"></div>
-<div><label>Sous-titre</label><input type="text" id="su" value="Sorties, fêtes et rendez-vous du Lys-Cyclo"></div></div>
+<div class="row"><div><label>Titre de la couverture</label><input type="text" id="ti" value="LE TOUR 2027 de LYS-CYCLO"></div></div>
 <div class="row"><div><label>Devise</label><input type="text" id="dv" value="L'amitié en roue libre"></div>
 <div><label>Édition du</label><input type="text" id="ed"></div>
 <div><label>Adresse de l'application (QR code)</label><input type="url" id="url" placeholder="https://…"></div></div>
@@ -63,7 +62,7 @@ ul.f{margin:4px 0 4px 20px;font-size:15px;line-height:1.45}.qr{width:38mm;height
 <div id="phs"></div>
 <div class="tg" style="margin-top:8px"><label><input type="checkbox" id="sc" checked> Couverture</label><label><input type="checkbox" id="sg" checked> Année d'un coup d'œil</label><label><input type="checkbox" id="sm"> Mot du président</label><label><input type="checkbox" id="sa" checked> Page application</label></div>
 <h3>Rendez-vous à imprimer (décoche pour retirer)</h3><div id="evs"></div>
-<div style="margin-top:12px"><button onclick="window.print()">🖨️ Imprimer / PDF (A4 paysage)</button></div>
+<div style="margin-top:12px"><button onclick="window.print()">Imprimer / PDF (A4 paysage)</button></div>
 <div class="st">Les textes de la feuille sont modifiables d'un clic. Toute modification des réglages ci-dessus régénère la feuille.</div>
 </div>
 <div id="sheet" contenteditable="true"></div>
@@ -74,9 +73,9 @@ import {getDatabase,ref,onValue} from "https://www.gstatic.com/firebasejs/10.12.
 const FB={apiKey:"AIzaSyAesDUe-NVkmWNqnFUouJNAzP1q4Y6WU5s",authDomain:"agenda-lys-cylo.firebaseapp.com",databaseURL:"https://agenda-lys-cylo-default-rtdb.europe-west1.firebasedatabase.app",projectId:"agenda-lys-cylo",storageBucket:"agenda-lys-cylo.firebasestorage.app",messagingSenderId:"660373080006",appId:"1:660373080006:web:acb61ee1523acaa38ad4c7"};
 const db=getDatabase(initializeApp(FB)),$=i=>document.getElementById(i);
 const hx=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const G={ext:{t:'Les rendez-vous extérieurs',c:'#7b4fc9',e:'🌍',i:'Chez nos amis des autres clubs : on roule ailleurs, mais toujours ensemble !'},
- club:{t:'Nos sorties spéciales',c:'#0a52c2',e:'🚵',i:'Les grands rendez-vous organisés par le Lys-Cyclo, en plus de nos sorties du dimanche.'},
- fest:{t:'Fêtes et vie du club',c:'#1f9d63',e:'🍻',i:'Quand on pose les vélos pour se retrouver autour d\'une table. Chaque coup de main compte !'}};
+const G={ext:{t:'Les rendez-vous extérieurs',c:'#7b4fc9',e:'',i:'Chez nos amis des autres clubs : on roule ailleurs, mais toujours ensemble !'},
+ club:{t:'Nos sorties spéciales',c:'#0a52c2',e:'',i:'Les grands rendez-vous organisés par le Lys-Cyclo, en plus de nos sorties du dimanche.'},
+ fest:{t:'Fêtes et vie du club',c:'#1f9d63',e:'',i:'Quand on pose les vélos pour se retrouver autour d\'une table. Chaque coup de main compte !'}};
 const PG=[['def','Photo du club (par défaut)'],['cov','Couverture'],['gl','Année d\'un coup d\'œil'],['ext','RDV extérieurs'],['club','Sorties spéciales'],['dim','Sorties du dimanche'],['fest','Fêtes et vie du club'],['mot','Mot du président'],['app','Application']];
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 let EV=[],raw=null,CFG=null,OFF=new Set(),LOGO='',P={};
@@ -84,8 +83,7 @@ try{OFF=new Set(JSON.parse(localStorage.getItem('lc27off')||'[]'));$('url').valu
 $('ed').value=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
 const kind=e=>{if(e.type==='festif')return'fest';if(e.type==='sportif')return/lys/i.test(e.organisateur||'')||!e.organisateur?'club':'ext';return null};
 const fd=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-const ic=s=>/vtt/i.test(s)?'🚵':/marche|rando/i.test(s)?'🥾':'🚴';
-const disc=e=>(e.formules&&e.formules.length?e.formules.map(f=>[f.d,f.parcours?f.parcours+' km':''].filter(Boolean).join(' ')):(e.disciplines||[])).map(s=>ic(s)+' '+s).join(' · ');
+const disc=e=>(e.formules&&e.formules.length?e.formules.map(f=>[f.d,f.parcours?f.parcours+' km':''].filter(Boolean).join(' ')):(e.disciplines||[])).join(' · ');
 function rebuild(){EV=raw.filter(e=>kind(e)&&String(e.date||'').startsWith('2027')).sort((a,b)=>(a.date+(a.heure||'')).localeCompare(b.date+(b.heure||'')));
   $('stat').textContent='Agenda connecté – '+EV.length+' rendez-vous 2027 trouvés'+(EV.length?'':' (aucun pour l\'instant : saisis-les dans l\'appli)');list();draw()}
 function list(){$('evs').innerHTML=Object.keys(G).map(k=>{const l=EV.filter(e=>kind(e)===k);
@@ -95,7 +93,7 @@ const sel=k=>EV.filter(e=>kind(e)===k&&!OFF.has(e.id));
 const save=()=>{try{localStorage.setItem('lc27off',JSON.stringify([...OFF]));localStorage.setItem('lc27url',$('url').value)}catch(e){}};
 $('evs').onclick=e=>{const t=e.target;if(t.dataset.id){t.checked?OFF.delete(t.dataset.id):OFF.add(t.dataset.id)}
  else if(t.dataset.all){const l=EV.filter(x=>kind(x)===t.dataset.all),on=l.every(x=>!OFF.has(x.id));l.forEach(x=>on?OFF.add(x.id):OFF.delete(x.id));list()}else return;save();draw()};
-['ti','su','dv','url','ed','sc','sg','sm','sa'].forEach(i=>$(i).oninput=()=>{save();draw()});
+['ti','dv','url','ed','sc','sg','sm','sa'].forEach(i=>$(i).oninput=()=>{save();draw()});
 function rs(f,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1500/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.82))};i.src=r.result};r.readAsDataURL(f)}
 $('phs').innerHTML='<div class="pf"><span>Logo du club</span><input type="file" id="lg" accept="image/*"></div>'+PG.map(p=>'<div class="pf"><span>'+p[1]+'</span><input type="file" accept="image/*" data-p="'+p[0]+'"><button class="s" data-x="'+p[0]+'">retirer</button></div>').join('');
 $('lg').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{LOGO=r.result;draw()};r.readAsDataURL(f)};
@@ -103,27 +101,27 @@ $('phs').onchange=e=>{const k=e.target.dataset.p,f=e.target.files&&e.target.file
 $('phs').onclick=e=>{const k=e.target.dataset.x;if(k){delete P[k];draw()}};
 const T=document.createElement('div');let N=0;
 function pg(key,color,emo,inner){N++;const im=P[key]||P.def,bg=im?';background-image:url('+im+')':'';
-  return '<div class="page" style="--c:'+color+'"><div class="ph" style="'+bg+'">'+(im?'':emo)+'</div><div class="ct">'+inner+'</div><div class="foot"><span>Lys-Cyclo · 2027</span><i>'+hx($('dv').value)+'</i><span>'+N+'</span></div></div>'}
-function card(e,k){const inv=k!=='fest'?'<div class="inv">👉 Inscris-toi dès maintenant sur l\'appli Agenda-Lys-Cyclo !</div>':'';
+  return '<div class="page" style="--c:'+color+'"><div class="ph" style="'+bg+'">'+(im?'':emo)+'</div><div class="ct">'+inner+'</div>'+(LOGO?'<img class="lg" src="'+LOGO+'">':'')+'<div class="foot"><span>Lys-Cyclo · 2027</span><i>'+hx($('dv').value)+'</i><span>'+N+'</span></div></div>'}
+function card(e,k){const inv=k!=='fest'?'<div class="inv">Inscris-toi dès maintenant sur l\'appli Agenda-Lys-Cyclo !</div>':'';
   return '<div class="card" style="--c:'+G[k].c+'"><div class="pass"><b></b>J\'y étais</div><div class="d">'+fd(e.date)+(e.heure?' · '+hx(e.heure):'')+'</div><div class="t">'+hx(e.nom)+'</div><div class="m">'+
-  [e.lieu&&'📍 '+hx(e.lieu),disc(e),e.organisateur&&'Avec '+hx(e.organisateur)].filter(Boolean).join('<br>')+'</div>'+inv+'</div>'}
+  [e.lieu&&'Lieu : '+hx(e.lieu),disc(e),e.organisateur&&'Organisé par '+hx(e.organisateur)].filter(Boolean).join('<br>')+'</div>'+inv+'</div>'}
 function section(k){const l=sel(k),n=8,o=[];
   for(let i=0;i<Math.max(1,Math.ceil(l.length/n));i++){const c=l.slice(i*n,i*n+n);
-   o.push(pg(k,G[k].c,G[k].e,'<h2>'+G[k].e+' '+G[k].t+(i?' (suite)':'')+'</h2><div class="sub">'+G[k].i+'</div><div class="grid">'+(c.length?c.map(e=>card(e,k)).join(''):'<div class="m">Les dates arrivent bientôt dans l\'appli !</div>')+'</div>'))}
+   o.push(pg(k,G[k].c,G[k].e,'<h2>'+G[k].t+(i?' (suite)':'')+'</h2><div class="sub">'+G[k].i+'</div><div class="grid">'+(c.length?c.map(e=>card(e,k)).join(''):'<div class="m">Les dates arrivent bientôt dans l\'appli !</div>')+'</div>'))}
   return o.join('')}
 function dimanche(){const c=CFG||{},h=c.heures||{hiver:'09:00',printemps:'08:30',ete:'08:00'},v=c.vtt||{hiv:50,autre:70},r=c.route||{hiv:65,autre:80},t=s=>String(s).replace(':','h');
-  const S=(e,n,p,hr,km)=>'<div class="sa" style="--c:'+hr[1]+'"><div class="e">'+e+'</div><h4>'+n+'</h4><small>'+p+'</small><div class="hr">'+t(hr[0])+'</div><p>🚵 VTT ≈ <b>'+km[0]+' km</b></p><p>🚴 Route ≈ <b>'+km[1]+' km</b></p></div>';
-  return pg('dim','#0a52c2','☀️','<h2>☀️ Nos sorties du dimanche</h2><div class="sub">Départ de '+hx(c.lieu||'Lys-lez-Lannoy')+' – les dimanches et les jours fériés, on roule à la même heure. Viens comme tu es, il y a toujours un groupe pour toi !</div><div class="sais">'+
-   S('❄️','Hiver','fin octobre → fin mars',[h.hiver,'#0a52c2'],[v.hiv,r.hiv])+S('🌸','Printemps','fin mars → 21 juin',[h.printemps,'#7b4fc9'],[v.autre,r.autre])+S('☀️','Été','21 juin → fin octobre',[h.ete,'#1f9d63'],[v.autre,r.autre])+'</div>')}
+  const S=(e,n,p,hr,km)=>'<div class="sa" style="--c:'+hr[1]+'"><h4>'+n+'</h4><small>'+p+'</small><div class="hr">'+t(hr[0])+'</div><p>VTT : environ <b>'+km[0]+' km</b></p><p>Route : environ <b>'+km[1]+' km</b></p></div>';
+  return pg('dim','#0a52c2','','<h2>Nos sorties du dimanche</h2><div class="sub">Départ de '+hx(c.lieu||'Lys-lez-Lannoy')+', les dimanches et les jours fériés, à la même heure. Viens comme tu es, il y a toujours un groupe pour toi.</div><div class="sais">'+
+   S('','Hiver','fin octobre → fin mars',[h.hiver,'#0a52c2'],[v.hiv,r.hiv])+S('','Printemps','fin mars → 21 juin',[h.printemps,'#7b4fc9'],[v.autre,r.autre])+S('','Été','21 juin → fin octobre',[h.ete,'#1f9d63'],[v.autre,r.autre])+'</div>')}
 function qr(){const u=$('url').value.trim();if(!u||typeof qrcode==='undefined')return'<div class="m" style="width:38mm">(adresse de l\'appli à renseigner)</div>';const q=qrcode(0,'M');q.addData(u);q.make();return'<div class="qr">'+q.createSvgTag({cellSize:4,margin:0,scalable:true})+'</div>'}
 function draw(){N=0;let h='';
-  if($('sc').checked){N++;const im=P.cov||P.def;h+='<div class="page cov" style="'+(im?'background-image:url('+im+');--ov:linear-gradient(#0b1d3acc,#0b1d3a88)':'')+'"><div class="stk">Une surprise t\'attend en dernière page 👀</div><div>'+(LOGO?'<img src="'+LOGO+'"><br>':'')+'<h1>'+hx($('ti').value)+'</h1><div class="su">'+hx($('su').value)+'</div><div class="devise">'+hx($('dv').value)+' 🚲</div><small>Calendrier prévisionnel · édition du '+hx($('ed').value)+'</small></div></div>'}
-  if($('sm').checked)h+=pg('mot','#0b1d3a','✍️','<h2>✍️ Le mot du président</h2><div class="sub">Clique ici et écris ton message aux adhérents.</div><p style="font-size:19px;line-height:1.6">Chers amis cyclos, …</p>');
+  if($('sc').checked){N++;const im=P.cov||P.def;h+='<div class="page cov" style="'+(im?'background-image:url('+im+');--ov:linear-gradient(#0b1d3acc,#0b1d3a88)':'')+'"><div class="stk">Une surprise t\'attend en dernière page</div>'+(LOGO?'<img class="lg" src="'+LOGO+'">':'')+'<div><h1>'+hx($('ti').value).replace(/(lys-cyclo)/ig,'<span style="white-space:nowrap">$1</span>')+'</h1><div class="devise">'+hx($('dv').value)+'</div><small>Calendrier prévisionnel · édition du '+hx($('ed').value)+'</small></div></div>'}
+  if($('sm').checked)h+=pg('mot','#0b1d3a','','<h2>Le mot du président</h2><div class="sub">Clique ici et écris ton message aux adhérents.</div><p style="font-size:19px;line-height:1.6">Chers amis cyclos, …</p>');
   if($('sg').checked){let m='';for(let i=0;i<12;i++){const l=Object.keys(G).flatMap(k=>sel(k).map(e=>({e,k}))).filter(x=>+x.e.date.slice(5,7)===i+1).sort((a,b)=>a.e.date.localeCompare(b.e.date));
     m+='<div class="mo"><b class="h">'+MOIS[i]+'</b>'+l.map(x=>'<div><span class="dot" style="background:'+G[x.k].c+'"></span><b>'+(+x.e.date.slice(8))+'</b> '+hx(x.e.nom)+'</div>').join('')+'</div>'}
-   h+=pg('gl','#F7BA00','🗓️','<h2 style="color:#0b1d3a">🗓️ 2027 d\'un coup d\'œil</h2><div class="sub"><span class="dot" style="background:#7b4fc9"></span>Chez les autres clubs &nbsp;<span class="dot" style="background:#0a52c2"></span>Nos sorties spéciales &nbsp;<span class="dot" style="background:#1f9d63"></span>Fêtes et vie du club</div><div class="mois">'+m+'</div>')}
+   h+=pg('gl','#F7BA00','','<h2 style="color:#0b1d3a">2027 d\'un coup d\'œil</h2><div class="sub"><span class="dot" style="background:#7b4fc9"></span>Chez les autres clubs &nbsp;<span class="dot" style="background:#0a52c2"></span>Nos sorties spéciales &nbsp;<span class="dot" style="background:#1f9d63"></span>Fêtes et vie du club</div><div class="mois">'+m+'</div>')}
   h+=section('ext')+dimanche()+section('club')+section('fest');
-  if($('sa').checked)h+=pg('app','#F7BA00','📱','<h2 style="color:#0b1d3a">🎁 La surprise : l\'appli Agenda-Lys-Cyclo !</h2><div class="sub">Tout ce calendrier, toujours à jour, dans ta poche. Et c\'est fait pour les non-spécialistes !</div>'+
+  if($('sa').checked)h+=pg('app','#F7BA00','','<h2 style="color:#0b1d3a">La surprise : l\'appli Agenda-Lys-Cyclo</h2><div class="sub">Tout ce calendrier, toujours à jour, dans ta poche. Elle est pensée pour que tout le monde s\'en serve, même sans être à l\'aise avec le numérique.</div>'+
    '<ul class="f"><li><b>Un seul endroit</b> pour savoir où et quand on roule.</li><li><b>« Je viens »</b> en deux clics : les responsables savent combien nous serons.</li><li><b>Bar et bénévolat</b> : chacun voit ce qu\'il reste à faire et s\'inscrit facilement.</li><li><b>Sorties mieux organisées</b> : départ à vélo ou en voiture, repas.</li></ul>'+
    '<div class="steps"><div class="stp"><b>1</b><br>Scanne le QR code avec l\'appareil photo de ton téléphone.</div><div class="stp"><b>2</b><br>Dans le menu du navigateur, choisis « Ajouter à l\'écran d\'accueil ».</div><div class="stp"><b>3</b><br>Ouvre l\'icône LYS-CYCLO et retrouve ton nom dans la liste.</div></div>'+
    '<div style="display:flex;gap:14px;align-items:center">'+qr()+'<div style="font-size:15px">Un souci ? Un membre du bureau t\'aide à l\'installer lors d\'une sortie, on le fait ensemble.</div></div>');
